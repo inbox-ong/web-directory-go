@@ -1,0 +1,116 @@
+{{define "content"}}
+{{$certificates := .D.certificates}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.certificates.title"}}</h1>
+
+{{with $issued := $.Extra "issued_certificate"}}
+    <div class="mt-8 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6">
+        <p class="text-sm font-semibold text-amber-400">{{$.T "console.certificates.issued_warning"}}</p>
+        <dl class="mt-4 space-y-3 text-sm">
+            <div>
+                <dt class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{$.T "console.certificates.issued_serial"}}</dt>
+                <dd class="mt-1 font-mono text-zinc-300">{{v $issued "serialNumber"}}</dd>
+            </div>
+            <div>
+                <dt class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{$.T "console.certificates.issued_cert"}}</dt>
+                <dd class="mt-1"><textarea readonly rows="6" class="w-full rounded-lg border border-white/10 bg-ink-900 p-3 font-mono text-xs text-zinc-300">{{v $issued "certPem"}}</textarea></dd>
+            </div>
+            <div>
+                <dt class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{$.T "console.certificates.issued_key"}}</dt>
+                <dd class="mt-1"><textarea readonly rows="6" class="w-full rounded-lg border border-white/10 bg-ink-900 p-3 font-mono text-xs text-zinc-300">{{v $issued "keyPem"}}</textarea></dd>
+            </div>
+            <div>
+                <dt class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{$.T "console.certificates.purpose"}}</dt>
+                <dd class="mt-1 text-zinc-300">{{if eq (v $issued "purpose") "signing"}}{{$.T "console.certificates.purpose_signing"}}{{else}}{{$.T "console.certificates.purpose_transport"}}{{end}}</dd>
+            </div>
+        </dl>
+    </div>
+{{end}}
+
+<div class="mt-8 grid gap-6 sm:grid-cols-2">
+    <section class="rounded-2xl border border-white/10 p-6">
+        <h2 class="text-lg font-semibold text-white">{{$.T "console.certificates.issue_heading"}}</h2>
+        <p class="mt-2 text-sm text-zinc-400">{{$.T "console.certificates.issue_body"}}</p>
+        <form method="POST" action="{{$.P "/certificates/issue"}}" class="mt-5 space-y-4">
+            <div>
+                <label for="issue_purpose" class="block text-sm font-medium text-zinc-300">{{$.T "console.certificates.purpose"}}</label>
+                <select name="purpose" id="issue_purpose" class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                    <option value="transport">{{$.T "console.certificates.purpose_transport"}}</option>
+                    <option value="signing">{{$.T "console.certificates.purpose_signing"}}</option>
+                </select>
+            </div>
+            <button type="submit" class="rounded-full border border-white/20 px-6 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                {{$.T "console.certificates.issue_button"}}
+            </button>
+        </form>
+    </section>
+
+    <section class="rounded-2xl border border-white/10 p-6">
+        <h2 class="text-lg font-semibold text-white">{{$.T "console.certificates.upload_heading"}}</h2>
+        <p class="mt-2 text-sm text-zinc-400">{{$.T "console.certificates.upload_body"}}</p>
+        <form method="POST" action="{{$.P "/certificates/upload"}}" class="mt-5 space-y-4">
+            <textarea name="certPem" rows="5" placeholder="-----BEGIN CERTIFICATE-----" required
+                      class="w-full rounded-lg border border-white/15 bg-ink-900 p-3 font-mono text-xs text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">{{$.Old "certPem" ""}}</textarea>
+            {{with $.Err "certPem"}}<p class="text-sm text-red-400">{{.}}</p>{{end}}
+            <div>
+                <label for="upload_purpose" class="block text-sm font-medium text-zinc-300">{{$.T "console.certificates.purpose"}}</label>
+                <select name="purpose" id="upload_purpose" class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                    <option value="transport">{{$.T "console.certificates.purpose_transport"}}</option>
+                    <option value="signing">{{$.T "console.certificates.purpose_signing"}}</option>
+                </select>
+            </div>
+            <button type="submit" class="rounded-full border border-white/20 px-6 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                {{$.T "console.certificates.upload_button"}}
+            </button>
+        </form>
+    </section>
+</div>
+
+<section class="mt-8">
+    {{if $certificates}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.certificates.table_serial"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.certificates.table_subject"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.certificates.table_status"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.certificates.table_origin"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.certificates.table_purpose"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.certificates.table_issued"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.certificates.table_actions"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $cert := $certificates}}
+                        <tr>
+                            <td class="px-4 py-3 font-mono text-xs text-zinc-400">{{v $cert "SerialNumber"}}</td>
+                            <td class="px-4 py-3 text-zinc-300">{{v $cert "SubjectDN"}}</td>
+                            <td class="px-4 py-3">
+                                <span class="{{if eq (v $cert "Status") "ACTIVE"}}text-signal-400{{else}}text-zinc-500{{end}}">{{v $cert "Status"}}</span>
+                            </td>
+                            <td class="px-4 py-3 text-zinc-400">
+                                {{if eq (v $cert "Origin") "uploaded"}}{{$.T "console.certificates.origin_uploaded"}}{{else}}{{$.T "console.certificates.origin_directory_ca"}}{{end}}
+                            </td>
+                            <td class="px-4 py-3 text-zinc-400">
+                                {{if eq (v $cert "Purpose") "signing"}}{{$.T "console.certificates.purpose_signing"}}{{else}}{{$.T "console.certificates.purpose_transport"}}{{end}}
+                            </td>
+                            <td class="px-4 py-3 text-zinc-500">{{v $cert "IssuedAt"}}</td>
+                            <td class="px-4 py-3">
+                                {{if eq (v $cert "Status") "ACTIVE"}}
+                                    <form method="POST" action="{{$.P "/certificates/" (v $cert "SerialNumber") "/revoke"}}"
+                                          data-confirm="{{$.T "console.certificates.revoke_confirm"}}">
+                                        <button type="submit" class="text-red-400 hover:text-red-300">{{$.T "console.certificates.revoke_button"}}</button>
+                                    </form>
+                                {{end}}
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.certificates.no_certificates"}}</p>
+    {{end}}
+</section>
+{{end}}

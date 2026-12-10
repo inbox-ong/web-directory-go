@@ -1,0 +1,162 @@
+{{define "content"}}
+{{$institution := .D.institution}}{{$authorisationServers := .D.authorisationServers}}{{$conglomerates := .D.conglomerates}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{v $institution "OrganisationName"}}</h1>
+<p class="mt-2 font-mono text-sm text-zinc-500">
+    {{$.T "console.dashboard.status"}}:
+    {{if eq (v $institution "Status") "Pending"}}
+        <span class="text-amber-400">{{$.T "console.dashboard.status_pending"}}</span>
+    {{else if eq (v $institution "Status") "Active"}}
+        <span class="text-signal-400">{{$.T "console.dashboard.status_active"}}</span>
+    {{else}}
+        <span class="text-zinc-400">{{$.T "console.dashboard.status_other" "status" (v $institution "Status")}}</span>
+    {{end}}
+</p>
+
+<section class="mt-12 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.dashboard.profile_heading"}}</h2>
+    <form method="POST" action="{{$.P "/dashboard"}}" class="mt-5 space-y-5">
+        <input type="hidden" name="_method" value="PUT">
+
+        <div>
+            <label for="organisationName" class="block text-sm font-medium text-zinc-300">{{$.T "console.dashboard.organisation_name"}}</label>
+            <input type="text" name="organisationName" id="organisationName" value="{{$.Old "organisationName" (v $institution "OrganisationName")}}" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "organisationName"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="jwksUri" class="block text-sm font-medium text-zinc-300">{{$.T "console.dashboard.jwks_uri"}}</label>
+            <input type="url" name="jwksUri" id="jwksUri" value="{{$.Old "jwksUri" (v $institution "JwksUri")}}"
+                   placeholder="https://your-institution.example.com/jwks.json"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            <p class="mt-1 text-xs text-zinc-500">{{$.T "console.dashboard.jwks_uri_hint"}}</p>
+            {{with $.Err "jwksUri"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="redirectUris" class="block text-sm font-medium text-zinc-300">{{$.T "console.dashboard.redirect_uris"}}</label>
+            <textarea name="redirectUris" id="redirectUris" rows="3" placeholder="https://your-institution.example.com/callback"
+                      class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 p-3 font-mono text-xs text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">{{$.Old "redirectUris" (join (list $institution "RedirectUris") "\n")}}</textarea>
+            <p class="mt-1 text-xs text-zinc-500">{{$.T "console.dashboard.redirect_uris_hint"}}</p>
+            {{with $.Err "redirectUris"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="roles" class="block text-sm font-medium text-zinc-300">{{$.T "console.dashboard.roles"}}</label>
+            <input type="text" name="roles" id="roles" value="{{$.Old "roles" (join (list $institution "Roles") ", ")}}" placeholder="ASPSP, TPP"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            <p class="mt-1 text-xs text-zinc-500">{{$.T "console.dashboard.roles_hint"}}</p>
+            {{with $.Err "roles"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="conglomerateId" class="block text-sm font-medium text-zinc-300">{{$.T "console.dashboard.conglomerate"}}</label>
+            <select name="conglomerateId" id="conglomerateId"
+                    class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                <option value="">{{$.T "console.dashboard.conglomerate_none"}}</option>
+                {{range $conglomerate := $conglomerates}}
+                    <option value="{{v $conglomerate "conglomerateId"}}" {{if eq ($.Old "conglomerateId" (v $institution "ConglomerateId")) (v $conglomerate "conglomerateId")}}selected{{end}}>
+                        {{v $conglomerate "name"}}
+                    </option>
+                {{end}}
+            </select>
+            <p class="mt-1 text-xs text-zinc-500">{{$.T "console.dashboard.conglomerate_hint"}}</p>
+        </div>
+
+        <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+            {{$.T "console.dashboard.save"}}
+        </button>
+    </form>
+</section>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.dashboard.auth_server_heading"}}</h2>
+    <p class="mt-2 text-sm text-zinc-400">{{$.T "console.dashboard.auth_server_hint"}}</p>
+
+    {{if $authorisationServers}}
+        <p class="mt-5 font-mono text-xs uppercase tracking-widest text-signal-500">{{$.T "console.dashboard.existing_servers"}}</p>
+        <ul class="mt-3 space-y-2">
+            {{range $server := $authorisationServers}}
+                <li class="rounded-lg border border-white/10 px-4 py-3 text-sm">
+                    <span class="text-white">{{v $server "CustomerFriendlyName"}}</span>
+                    <span class="ml-2 text-zinc-500">{{or (v $server "DcrRegistrationUri") ""}}</span>
+                </li>
+            {{end}}
+        </ul>
+    {{else}}
+        <p class="mt-5 text-sm text-zinc-500">{{$.T "console.dashboard.no_servers"}}</p>
+    {{end}}
+
+    <form method="POST" action="{{$.P "/dashboard/authorisation-server"}}" class="mt-6 space-y-5">
+
+        <div>
+            <label for="customerFriendlyName" class="block text-sm font-medium text-zinc-300">{{$.T "console.dashboard.auth_server_name"}}</label>
+            <input type="text" name="customerFriendlyName" id="customerFriendlyName" value="{{$.Old "customerFriendlyName" ""}}" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "customerFriendlyName"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="dcrRegistrationUri" class="block text-sm font-medium text-zinc-300">{{$.T "console.dashboard.dcr_registration_uri"}}</label>
+            <input type="url" name="dcrRegistrationUri" id="dcrRegistrationUri" value="{{$.Old "dcrRegistrationUri" ""}}" required
+                   placeholder="https://your-institution.example.com/register"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "dcrRegistrationUri"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <button type="submit" class="rounded-full border border-white/20 px-6 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+            {{$.T "console.dashboard.add_auth_server"}}
+        </button>
+    </form>
+</section>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.dashboard.activate_heading"}}</h2>
+    <p class="mt-2 text-sm text-zinc-400">{{$.T "console.dashboard.activate_body"}}</p>
+
+    {{with $results := $.Extra "activation_results"}}
+        <div class="mt-5 space-y-2">
+            <p class="text-sm text-amber-400">{{$.T "console.dashboard.activation_incomplete"}}</p>
+            {{range $result := $results}}
+                <div class="flex items-start gap-3 rounded-lg border border-white/10 px-4 py-3 text-sm">
+                    <span class="{{if truthy $result "passed"}}text-signal-400{{else}}text-red-400{{end}} font-mono text-xs uppercase tracking-widest">
+                        {{if truthy $result "passed"}}{{$.T "console.dashboard.check_pass"}}{{else}}{{$.T "console.dashboard.check_fail"}}{{end}}
+                    </span>
+                    <div>
+                        <p class="text-white">{{if eq (v $result "key") "dcr"}}{{$.T "console.dashboard.check_dcr"}}{{else}}{{$.T "console.dashboard.check_jwks"}}{{end}}</p>
+                        <p class="mt-1 text-zinc-500">{{v $result "detail"}}</p>
+                    </div>
+                </div>
+            {{end}}
+        </div>
+    {{end}}
+
+    {{if ne (v $institution "Status") "Active"}}
+        <form method="POST" action="{{$.P "/dashboard/activate"}}" class="mt-5">
+            <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+                {{$.T "console.dashboard.activate_button"}}
+            </button>
+        </form>
+    {{end}}
+</section>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.dashboard.service_credential_heading"}}</h2>
+    <p class="mt-2 text-sm text-zinc-400">{{$.T "console.dashboard.service_credential_body"}}</p>
+
+    {{with $credential := $.Extra "issued_service_credential"}}
+        <div class="mt-5 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6">
+            <p class="text-sm font-semibold text-amber-400">{{$.T "console.dashboard.service_credential_issued_warning"}}</p>
+            <textarea readonly rows="2" class="mt-4 w-full rounded-lg border border-white/10 bg-ink-900 p-3 font-mono text-xs text-zinc-300">{{$credential}}</textarea>
+        </div>
+    {{end}}
+
+    <form method="POST" action="{{$.P "/dashboard/service-credential"}}" class="mt-5"
+          data-confirm="{{$.T "console.dashboard.service_credential_confirm"}}">
+        <button type="submit" class="rounded-full border border-white/20 px-6 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+            {{$.T "console.dashboard.service_credential_button"}}
+        </button>
+    </form>
+</section>
+{{end}}

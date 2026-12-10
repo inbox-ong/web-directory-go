@@ -1,0 +1,109 @@
+{{define "navlink" -}}
+<a href="{{.Href}}" class="block rounded-lg px-3 py-2 transition-colors {{if .Active}}bg-white/5 text-signal-400{{else}}text-zinc-400 hover:bg-white/5 hover:text-zinc-200{{end}}">{{.Label}}</a>
+{{- end}}
+{{define "flash" -}}
+{{with .Status}}<div class="mb-8 rounded-lg border border-signal-500/30 bg-signal-500/10 px-4 py-3 text-sm text-signal-400">{{.}}</div>{{end}}
+{{with .Error}}<div class="mb-8 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{{.}}</div>{{end}}
+{{- end}}
+{{define "languages" -}}
+<nav class="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-zinc-500">
+    {{- range .Languages}}
+    <a href="{{.Href}}" class="{{if .Active}}text-signal-500{{else}}hover:text-zinc-300{{end}} transition-colors">{{.Label}}</a>
+    {{- end}}
+</nav>
+{{- end}}
+{{define "footer" -}}
+<footer class="border-t border-white/10 py-10">
+    <div class="mx-auto max-w-5xl px-6 text-sm text-zinc-600">
+        <a href="{{.APIURL}}" target="_blank" rel="noopener" class="hover:text-zinc-400">{{.APIHost}}</a>
+    </div>
+</footer>
+{{- end}}
+{{define "layout" -}}
+<!DOCTYPE html>
+<html lang="{{.Locale}}" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <link rel="icon" href="{{.Icon}}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{.CSS}}">
+</head>
+<body class="bg-ink-950 text-zinc-300 antialiased font-sans">
+{{if .Kind}}
+    <div class="lg:flex lg:min-h-screen">
+        <input type="checkbox" id="nav-toggle" class="peer hidden">
+
+        <div class="sticky top-0 z-40 flex items-center justify-between border-b border-white/10 bg-ink-950/95 px-6 py-4 backdrop-blur lg:hidden">
+            <a href="{{.Home}}" class="font-mono text-lg font-semibold tracking-tight text-white">
+                Directory<span class="text-signal-500">.</span>
+                {{if .Superadmin}}<span class="text-xs font-normal text-zinc-500">{{.T "console.superadmin.badge"}}</span>{{end}}
+            </a>
+            <label for="nav-toggle" class="cursor-pointer rounded-lg border border-white/15 p-2 text-zinc-300 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </label>
+        </div>
+
+        <label for="nav-toggle" class="fixed inset-0 z-30 hidden bg-black/60 peer-checked:block lg:hidden"></label>
+
+        <aside class="fixed inset-y-0 left-0 z-40 hidden w-72 overflow-y-auto border-r border-white/10 bg-ink-950 peer-checked:block lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:flex-shrink-0">
+            <div class="flex h-full flex-col p-6">
+                <div class="flex items-center justify-between">
+                    <a href="{{.Home}}" class="font-mono text-lg font-semibold tracking-tight text-white">Directory<span class="text-signal-500">.</span></a>
+                    <label for="nav-toggle" class="cursor-pointer rounded-lg border border-white/15 p-2 text-zinc-300 transition-colors hover:border-signal-500/60 hover:text-signal-400 lg:hidden">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </label>
+                </div>
+                {{if .Superadmin}}<p class="mt-1 font-mono text-xs uppercase tracking-widest text-signal-500">{{.T "console.superadmin.badge"}}</p>{{end}}
+
+                {{if .Acting}}
+                    <nav class="mt-8 space-y-1 text-sm">{{range .InstitutionNav}}{{template "navlink" .}}{{end}}</nav>
+                    <form method="POST" action="{{.P "/leave-institution"}}" class="mt-3">
+                        <button type="submit" class="w-full rounded-lg border border-white/10 px-3 py-2 text-left text-sm text-zinc-500 transition-colors hover:border-signal-500/40 hover:text-signal-400">&larr; {{.T "console.superadmin.leave_institution"}}</button>
+                    </form>
+                    <p class="mt-6 font-mono text-xs uppercase tracking-widest text-zinc-600">{{.T "console.superadmin.badge"}}</p>
+                    <nav class="mt-2 space-y-1 text-sm">{{range .SuperadminNav}}{{template "navlink" .}}{{end}}</nav>
+                {{else if .Superadmin}}
+                    <nav class="mt-8 space-y-1 text-sm">{{range .SuperadminNav}}{{template "navlink" .}}{{end}}</nav>
+                {{else}}
+                    <nav class="mt-8 space-y-1 text-sm">{{range .InstitutionNav}}{{template "navlink" .}}{{end}}</nav>
+                {{end}}
+
+                <div class="mt-auto space-y-4 border-t border-white/10 pt-6">
+                    {{template "navlink" .ProfileLink}}
+                    {{template "languages" .}}
+                    <form method="POST" action="{{.P "/logout"}}">
+                        <button type="submit" class="w-full rounded-full border border-white/15 px-4 py-1.5 text-sm text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">{{.T "console.nav.logout"}}</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <div class="min-w-0 flex-1">
+            <main class="mx-auto max-w-5xl px-6 py-12">
+                {{template "flash" .}}
+                {{template "content" .}}
+            </main>
+            {{template "footer" .}}
+        </div>
+    </div>
+{{else}}
+    <header class="sticky top-0 z-50 border-b border-white/10 bg-ink-950/80 backdrop-blur">
+        <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+            <a href="{{.P "/login"}}" class="font-mono text-lg font-semibold tracking-tight text-white">Directory<span class="text-signal-500">.</span></a>
+            {{template "languages" .}}
+        </div>
+    </header>
+    <main class="mx-auto max-w-5xl px-6 py-12">
+        {{template "flash" .}}
+        {{template "content" .}}
+    </main>
+    {{template "footer" .}}
+{{end}}
+    <script src="{{.JS}}"></script>
+</body>
+</html>
+{{end}}

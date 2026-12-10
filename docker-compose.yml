@@ -1,0 +1,17 @@
+# Local development: http://127.0.0.1:9262, talking to a directory-go API
+# running on the host (http://localhost:8090 by default).
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:9262:9262"
+    environment:
+      APP_NAME: web-directory-go
+      APP_ENV: development
+      APP_HOST: 0.0.0.0
+      APP_PORT: "9262"
+      DIRECTORY_API_URL: ${DIRECTORY_API_URL:-http://host.docker.internal:8090}
+    extra_hosts:
+      - host.docker.internal:host-gateway

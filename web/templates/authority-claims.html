@@ -1,0 +1,92 @@
+{{define "content"}}
+{{$claims := .D.claims}}{{$domainClaims := .D.domainClaims}}{{$softwareStatements := .D.softwareStatements}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.authority_claims.title"}}</h1>
+<p class="mt-2 text-sm text-zinc-400">{{$.T "console.authority_claims.intro"}}</p>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.authority_claims.create_heading"}}</h2>
+    <form method="POST" action="{{$.P "/authority-claims"}}" class="mt-5 grid gap-5 sm:grid-cols-3">
+        <div>
+            <label for="function" class="block text-sm font-medium text-zinc-300">{{$.T "console.authority_claims.function"}}</label>
+            <input type="text" name="function" id="function" value="{{$.Old "function" ""}}" required
+                   placeholder="{{$.T "console.authority_claims.function_placeholder"}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "function"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+        <div>
+            <label for="domainClaimId" class="block text-sm font-medium text-zinc-300">{{$.T "console.authority_claims.domain_claim"}}</label>
+            <select name="domainClaimId" id="domainClaimId"
+                    class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                <option value="">{{$.T "console.authority_claims.domain_claim_none"}}</option>
+                {{range $claim := $domainClaims}}
+                    {{if eq (v $claim "status") "ACTIVE"}}
+                        <option value="{{v $claim "id"}}" {{if eq ($.Old "domainClaimId" "") (v $claim "id")}}selected{{end}}>{{v $claim "domain"}}</option>
+                    {{end}}
+                {{end}}
+            </select>
+        </div>
+        <div>
+            <label for="softwareStatementId" class="block text-sm font-medium text-zinc-300">{{$.T "console.authority_claims.software_statement"}}</label>
+            <select name="softwareStatementId" id="softwareStatementId"
+                    class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                <option value="">{{$.T "console.authority_claims.software_statement_none"}}</option>
+                {{range $statement := $softwareStatements}}
+                    <option value="{{v $statement "Id"}}" {{if eq ($.Old "softwareStatementId" "") (v $statement "Id")}}selected{{end}}>{{v $statement "Jti"}}</option>
+                {{end}}
+            </select>
+        </div>
+        <div class="sm:col-span-3">
+            <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+                {{$.T "console.authority_claims.create_button"}}
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="mt-8">
+    {{if $claims}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authority_claims.table_function"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authority_claims.table_scope"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authority_claims.table_status"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authority_claims.table_actions"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $claim := $claims}}
+                        <tr>
+                            <td class="px-4 py-3 text-zinc-300">{{v $claim "function"}}</td>
+                            <td class="px-4 py-3 text-zinc-500">
+                                {{if v $claim "softwareStatementId"}}
+                                    {{$.T "console.authority_claims.scope_software_statement" "id" (v $claim "softwareStatementId")}}
+                                {{else if v $claim "domainClaimId"}}
+                                    {{$.T "console.authority_claims.scope_domain_claim" "id" (v $claim "domainClaimId")}}
+                                {{else}}
+                                    {{$.T "console.authority_claims.scope_institution"}}
+                                {{end}}
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="{{if eq (v $claim "status") "ACTIVE"}}text-signal-400{{else}}text-zinc-500{{end}}">{{v $claim "status"}}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                {{if eq (v $claim "status") "ACTIVE"}}
+                                    <form method="POST" action="{{$.P "/authority-claims/" (v $claim "id") "/revoke"}}"
+                                          data-confirm="{{$.T "console.authority_claims.revoke_confirm"}}">
+                                        <button type="submit" class="text-red-400 hover:text-red-300">{{$.T "console.authority_claims.revoke_button"}}</button>
+                                    </form>
+                                {{end}}
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.authority_claims.no_claims"}}</p>
+    {{end}}
+</section>
+{{end}}

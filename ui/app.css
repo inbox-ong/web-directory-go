@@ -1,0 +1,20 @@
+/* Entrada do Tailwind. Gerar com `make css`; o resultado vai versionado em web/static/assets/site.css. */
+@import "tailwindcss" source(none);
+@source "../web/templates";
+
+@theme {
+    --color-ink-950: #0a0b0d;
+    --color-ink-900: #111318;
+    --color-ink-800: #181b21;
+    --color-ink-700: #22262e;
+    --color-signal-400: #7ee8ff;
+    --color-signal-500: #45e6ff;
+    --color-signal-600: #22c3dd;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body { background-color: #0a0b0d; }
+::selection { background: #45e6ff; color: #0a0b0d; }
+/* O Tailwind 4 deixou de mudar o cursor dos botões; o painel usava a versão 3. */
+button:not(:disabled) { cursor: pointer; }

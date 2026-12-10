@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+bin
+scripts
+docs
+storage/
+*.test
+ui

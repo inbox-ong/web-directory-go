@@ -1,0 +1,60 @@
+{{define "content"}}
+{{$claims := .D.claims}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.domain_claims.title"}}</h1>
+<p class="mt-2 text-sm text-zinc-400">{{$.T "console.domain_claims.intro"}}</p>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.domain_claims.create_heading"}}</h2>
+    <form method="POST" action="{{$.P "/domain-claims"}}" class="mt-5 flex flex-wrap items-end gap-4">
+        <div class="flex-1 min-w-[240px]">
+            <label for="domain" class="block text-sm font-medium text-zinc-300">{{$.T "console.domain_claims.domain"}}</label>
+            <input type="text" name="domain" id="domain" value="{{$.Old "domain" ""}}" required
+                   placeholder="{{$.T "console.domain_claims.domain_placeholder"}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "domain"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+        <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+            {{$.T "console.domain_claims.create_button"}}
+        </button>
+    </form>
+</section>
+
+<section class="mt-8">
+    {{if $claims}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.domain_claims.table_domain"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.domain_claims.table_status"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.domain_claims.table_created"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.domain_claims.table_actions"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $claim := $claims}}
+                        <tr>
+                            <td class="px-4 py-3 text-zinc-300">{{v $claim "domain"}}</td>
+                            <td class="px-4 py-3">
+                                <span class="{{if eq (v $claim "status") "ACTIVE"}}text-signal-400{{else}}text-zinc-500{{end}}">{{v $claim "status"}}</span>
+                            </td>
+                            <td class="px-4 py-3 text-zinc-500">{{v $claim "createdAt"}}</td>
+                            <td class="px-4 py-3">
+                                {{if eq (v $claim "status") "ACTIVE"}}
+                                    <form method="POST" action="{{$.P "/domain-claims/" (v $claim "id") "/revoke"}}"
+                                          data-confirm="{{$.T "console.domain_claims.revoke_confirm"}}">
+                                        <button type="submit" class="text-red-400 hover:text-red-300">{{$.T "console.domain_claims.revoke_button"}}</button>
+                                    </form>
+                                {{end}}
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.domain_claims.no_claims"}}</p>
+    {{end}}
+</section>
+{{end}}

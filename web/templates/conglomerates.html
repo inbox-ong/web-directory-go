@@ -1,0 +1,59 @@
+{{define "content"}}
+{{$conglomerates := .D.conglomerates}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.superadmin.conglomerates.title"}}</h1>
+<p class="mt-2 text-sm text-zinc-400">{{$.T "console.superadmin.conglomerates.intro"}}</p>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.superadmin.conglomerates.create_heading"}}</h2>
+    <form method="POST" action="{{$.P "/conglomerates"}}" class="mt-5 flex flex-wrap items-end gap-4">
+        <div class="flex-1 min-w-[240px]">
+            <label for="name" class="block text-sm font-medium text-zinc-300">{{$.T "console.superadmin.conglomerates.name"}}</label>
+            <input type="text" name="name" id="name" value="{{$.Old "name" ""}}" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "name"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+        <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+            {{$.T "console.superadmin.conglomerates.create_button"}}
+        </button>
+    </form>
+</section>
+
+<section class="mt-8">
+    {{if $conglomerates}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.conglomerates.name"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.conglomerates.table_actions"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $conglomerate := $conglomerates}}
+                        <tr>
+                            <td class="px-4 py-3">
+                                <form method="POST" action="{{$.P "/conglomerates/" (v $conglomerate "conglomerateId")}}" class="flex items-center gap-3">
+                                    <input type="hidden" name="_method" value="PUT">
+                                    <input type="text" name="name" value="{{v $conglomerate "name"}}" required
+                                           class="rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                                    <button type="submit" class="text-signal-400 hover:text-signal-300">{{$.T "console.dashboard.save"}}</button>
+                                </form>
+                            </td>
+                            <td class="px-4 py-3">
+                                <form method="POST" action="{{$.P "/conglomerates/" (v $conglomerate "conglomerateId")}}"
+                                      data-confirm="{{$.T "console.superadmin.conglomerates.delete_confirm"}}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="text-red-400 hover:text-red-300">{{$.T "console.superadmin.conglomerates.delete_button"}}</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.superadmin.conglomerates.no_conglomerates"}}</p>
+    {{end}}
+</section>
+{{end}}

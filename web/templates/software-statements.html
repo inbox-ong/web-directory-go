@@ -1,0 +1,63 @@
+{{define "content"}}
+{{$statements := .D.statements}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.software_statements.title"}}</h1>
+<p class="mt-2 text-sm text-zinc-400">{{$.T "console.software_statements.intro"}}</p>
+
+{{with $issued := $.Extra "issued_statement"}}
+    <div class="mt-8 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-6">
+        <p class="text-sm font-semibold text-amber-400">{{$.T "console.software_statements.issued_warning"}}</p>
+        <dl class="mt-4 space-y-3 text-sm">
+            <div>
+                <dt class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{$.T "console.software_statements.issued_jti"}}</dt>
+                <dd class="mt-1 font-mono text-zinc-300">{{v $issued "jti"}}</dd>
+            </div>
+            <div>
+                <dt class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{$.T "console.software_statements.issued_statement"}}</dt>
+                <dd class="mt-1"><textarea readonly rows="6" class="w-full rounded-lg border border-white/10 bg-ink-900 p-3 font-mono text-xs text-zinc-300">{{v $issued "statement"}}</textarea></dd>
+            </div>
+        </dl>
+    </div>
+{{end}}
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <form method="POST" action="{{$.P "/software-statements/issue"}}">
+        <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+            {{$.T "console.software_statements.issue_button"}}
+        </button>
+    </form>
+</section>
+
+<section class="mt-8">
+    {{if $statements}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.software_statements.table_jti"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.software_statements.table_issued"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.software_statements.table_expires"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.software_statements.table_status"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $statement := $statements}}
+                        <tr>
+                            <td class="px-4 py-3 font-mono text-xs text-zinc-400">{{v $statement "Jti"}}</td>
+                            <td class="px-4 py-3 text-zinc-500">{{v $statement "IssuedAt"}}</td>
+                            <td class="px-4 py-3 text-zinc-500">{{v $statement "ExpiresAt"}}</td>
+                            <td class="px-4 py-3">
+                                <span class="{{if truthy $statement "Expired"}}text-zinc-500{{else}}text-signal-400{{end}}">
+                                    {{if truthy $statement "Expired"}}{{$.T "console.software_statements.status_expired"}}{{else}}{{$.T "console.software_statements.status_valid"}}{{end}}
+                                </span>
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.software_statements.no_statements"}}</p>
+    {{end}}
+</section>
+{{end}}

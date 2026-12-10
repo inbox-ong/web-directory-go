@@ -1,0 +1,72 @@
+{{define "content"}}
+{{$users := .D.users}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.users.title"}}</h1>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.users.create_heading"}}</h2>
+    <form method="POST" action="{{$.P "/users"}}" class="mt-5 grid gap-5 sm:grid-cols-2">
+
+        <div>
+            <label for="email" class="block text-sm font-medium text-zinc-300">{{$.T "console.users.email"}}</label>
+            <input type="email" name="email" id="email" value="{{$.Old "email" ""}}" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "email"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="password" class="block text-sm font-medium text-zinc-300">{{$.T "console.users.password"}}</label>
+            <input type="password" name="password" id="password" minlength="12" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            <p class="mt-1 text-xs text-zinc-500">{{$.T "console.users.password_hint"}}</p>
+            {{with $.Err "password"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div class="sm:col-span-2">
+            <label for="role" class="block text-sm font-medium text-zinc-300">{{$.T "console.users.role"}}</label>
+            <select name="role" id="role" class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                <option value="admin">{{$.T "console.users.role_admin"}}</option>
+                <option value="viewer">{{$.T "console.users.role_viewer"}}</option>
+                <option value="technical_primary">{{$.T "console.users.role_technical_primary"}}</option>
+                <option value="technical_secondary">{{$.T "console.users.role_technical_secondary"}}</option>
+            </select>
+            {{with $.Err "role"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div class="sm:col-span-2">
+            <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+                {{$.T "console.users.create_button"}}
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="mt-8">
+    <div class="overflow-x-auto rounded-2xl border border-white/10">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                <tr>
+                    <th class="px-4 py-3 font-mono">{{$.T "console.users.table_email"}}</th>
+                    <th class="px-4 py-3 font-mono">{{$.T "console.users.table_role"}}</th>
+                    <th class="px-4 py-3 font-mono">{{$.T "console.users.table_actions"}}</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+                {{range $user := $users}}
+                    <tr>
+                        <td class="px-4 py-3 text-zinc-300">{{v $user "email"}}</td>
+                        <td class="px-4 py-3 text-zinc-400">{{v $user "role"}}</td>
+                        <td class="px-4 py-3">
+                            <form method="POST" action="{{$.P "/users/" (v $user "id")}}"
+                                  data-confirm="{{$.T "console.users.delete_confirm"}}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="text-red-400 hover:text-red-300">{{$.T "console.users.delete_button"}}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</section>
+{{end}}

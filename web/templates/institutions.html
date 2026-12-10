@@ -1,0 +1,74 @@
+{{define "content"}}
+{{$institutions := .D.institutions}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.superadmin.institutions.title"}}</h1>
+<p class="mt-2 text-sm text-zinc-400">{{$.T "console.superadmin.institutions.intro"}}</p>
+
+<form method="GET" action="{{$.P "/institutions"}}" class="mt-6 flex gap-3">
+    <input type="search" name="q" value="{{$.Query "q"}}" placeholder="{{$.T "console.superadmin.institutions.search_placeholder"}}"
+           class="w-full max-w-sm rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+    <button type="submit" class="rounded-full border border-white/20 px-6 py-2 text-sm font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+        {{$.T "console.superadmin.institutions.search_button"}}
+    </button>
+</form>
+
+<section class="mt-8">
+    {{if $institutions}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.institutions.table_name"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.institutions.table_status"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.institutions.table_actions"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $institution := $institutions}}
+                        <tr>
+                            <td class="px-4 py-3 text-zinc-300">{{v $institution "OrganisationName"}}</td>
+                            <td class="px-4 py-3">
+                                <span class="{{if eq (v $institution "Status") "Active"}}text-signal-400{{else}}text-zinc-500{{end}}">{{v $institution "Status"}}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-4">
+                                    <form method="POST" action="{{$.P "/institutions/" (v $institution "OrganisationId") "/enter"}}">
+                                        <button type="submit" class="text-signal-400 hover:text-signal-300">
+                                            {{$.T "console.superadmin.institutions.enter_button"}}
+                                        </button>
+                                    </form>
+                                    <a href="{{$.P "/institutions/" (v $institution "OrganisationId")}}" class="text-zinc-400 hover:text-zinc-200">
+                                        {{$.T "console.superadmin.institutions.manage_button"}}
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+
+        {{if gt $.D.lastPage 1}}
+            <div class="mt-6 flex items-center justify-between text-sm text-zinc-500">
+                <span>{{$.T "console.superadmin.institutions.page_of" "page" $.D.page "lastPage" $.D.lastPage "total" $.D.total}}</span>
+                <div class="flex gap-3">
+                    {{if $.D.prevURL}}
+                        <a href="{{$.D.prevURL}}"
+                           class="rounded-full border border-white/20 px-4 py-1.5 text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                            {{$.T "console.superadmin.institutions.prev_page"}}
+                        </a>
+                    {{end}}
+                    {{if $.D.nextURL}}
+                        <a href="{{$.D.nextURL}}"
+                           class="rounded-full border border-white/20 px-4 py-1.5 text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                            {{$.T "console.superadmin.institutions.next_page"}}
+                        </a>
+                    {{end}}
+                </div>
+            </div>
+        {{end}}
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.superadmin.institutions.no_institutions"}}</p>
+    {{end}}
+</section>
+{{end}}

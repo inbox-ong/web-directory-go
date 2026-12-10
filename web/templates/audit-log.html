@@ -1,0 +1,76 @@
+{{define "content"}}
+{{$entries := .D.entries}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.superadmin.audit_log.title"}}</h1>
+<p class="mt-2 text-sm text-zinc-400">{{$.T "console.superadmin.audit_log.intro"}}</p>
+
+<form method="GET" action="{{$.P "/audit-log"}}" class="mt-6 flex flex-wrap items-end gap-4">
+    <div>
+        <label for="actor" class="block text-xs font-medium uppercase tracking-widest text-zinc-500">{{$.T "console.superadmin.audit_log.filter_actor"}}</label>
+        <input type="text" name="actor" id="actor" value="{{$.Query "actor"}}" placeholder="user:admin@banco.com"
+               class="mt-1.5 rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+    </div>
+    <div>
+        <label for="action" class="block text-xs font-medium uppercase tracking-widest text-zinc-500">{{$.T "console.superadmin.audit_log.filter_action"}}</label>
+        <input type="text" name="action" id="action" value="{{$.Query "action"}}" placeholder="certificate.issued"
+               class="mt-1.5 rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+    </div>
+    <div>
+        <label for="institutionId" class="block text-xs font-medium uppercase tracking-widest text-zinc-500">{{$.T "console.superadmin.audit_log.filter_institution"}}</label>
+        <input type="text" name="institutionId" id="institutionId" value="{{$.Query "institutionId"}}"
+               class="mt-1.5 rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+    </div>
+    <button type="submit" class="rounded-full border border-white/20 px-6 py-2 text-sm font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+        {{$.T "console.superadmin.audit_log.filter_button"}}
+    </button>
+    {{if or ($.Query "actor") ($.Query "action") ($.Query "institutionId")}}
+        <a href="{{$.P "/audit-log"}}" class="text-sm text-zinc-500 underline underline-offset-2 hover:text-zinc-300">
+            {{$.T "console.superadmin.audit_log.filter_clear"}}
+        </a>
+    {{end}}
+</form>
+
+<section class="mt-8">
+    {{if $entries}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.audit_log.table_when"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.audit_log.table_actor"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.audit_log.table_action"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.audit_log.table_institution"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.superadmin.audit_log.table_details"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $entry := $entries}}
+                        <tr>
+                            <td class="px-4 py-3 whitespace-nowrap text-zinc-500">{{v $entry "createdAt"}}</td>
+                            <td class="px-4 py-3 text-zinc-300">{{v $entry "actor"}}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-signal-400">{{v $entry "action"}}</td>
+                            <td class="px-4 py-3 font-mono text-xs text-zinc-500">{{or (v $entry "organisationId") "—"}}</td>
+                            <td class="px-4 py-3 text-xs text-zinc-500">
+                                {{range $detail := details $entry}}
+                                    <span class="mr-3 whitespace-nowrap">{{$detail}}</span>
+                                {{end}}
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+
+        {{if $.D.nextURL}}
+            <div class="mt-6">
+                <a href="{{$.D.nextURL}}"
+                   class="rounded-full border border-white/20 px-6 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                    {{$.T "console.superadmin.audit_log.next_page"}}
+                </a>
+            </div>
+        {{end}}
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.superadmin.audit_log.no_entries"}}</p>
+    {{end}}
+</section>
+{{end}}

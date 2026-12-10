@@ -1,0 +1,194 @@
+{{define "content"}}
+{{$server := .D.server}}
+
+<a href="{{$.P "/authorisation-servers"}}" class="text-sm text-zinc-500 hover:text-zinc-300">&larr; {{$.T "console.authorisation_servers.back_to_list"}}</a>
+
+<h1 class="mt-3 text-2xl font-bold tracking-tight text-white">{{v $server "CustomerFriendlyName"}}</h1>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.authorisation_servers.edit_heading"}}</h2>
+    <form method="POST" action="{{$.P "/authorisation-servers/" (v $server "AuthorisationServerId")}}" class="mt-5 grid gap-5 sm:grid-cols-2">
+        <input type="hidden" name="_method" value="PUT">
+
+        <div class="sm:col-span-2">
+            <label for="customerFriendlyName" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.name"}}</label>
+            <input type="text" name="customerFriendlyName" id="customerFriendlyName" value="{{$.Old "customerFriendlyName" (v $server "CustomerFriendlyName")}}" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div class="sm:col-span-2">
+            <label for="customerFriendlyDescription" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.description"}}</label>
+            <textarea name="customerFriendlyDescription" id="customerFriendlyDescription" rows="2"
+                      class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">{{$.Old "customerFriendlyDescription" (v $server "CustomerFriendlyDescription")}}</textarea>
+        </div>
+
+        <div>
+            <label for="dcrRegistrationUri" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.dcr_registration_uri"}}</label>
+            <input type="url" name="dcrRegistrationUri" id="dcrRegistrationUri" value="{{$.Old "dcrRegistrationUri" (v $server "DcrRegistrationUri")}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div>
+            <label for="issuer" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.issuer"}}</label>
+            <input type="url" name="issuer" id="issuer" value="{{$.Old "issuer" (v $server "Issuer")}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div>
+            <label for="openIdDiscoveryDocument" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.openid_discovery_document"}}</label>
+            <input type="url" name="openIdDiscoveryDocument" id="openIdDiscoveryDocument" value="{{$.Old "openIdDiscoveryDocument" (v $server "OpenIDDiscoveryDocument")}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div>
+            <label for="payloadSigningCertLocationUri" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.payload_signing_cert_uri"}}</label>
+            <input type="url" name="payloadSigningCertLocationUri" id="payloadSigningCertLocationUri" value="{{$.Old "payloadSigningCertLocationUri" (v $server "PayloadSigningCertLocationUri")}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div>
+            <label for="developerPortalUri" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.developer_portal_uri"}}</label>
+            <input type="url" name="developerPortalUri" id="developerPortalUri" value="{{$.Old "developerPortalUri" (v $server "DeveloperPortalUri")}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div>
+            <label for="termsOfServiceUri" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.terms_of_service_uri"}}</label>
+            <input type="url" name="termsOfServiceUri" id="termsOfServiceUri" value="{{$.Old "termsOfServiceUri" (v $server "TermsOfServiceUri")}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div>
+            <label for="customerFriendlyLogoUri" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.logo_uri"}}</label>
+            <input type="url" name="customerFriendlyLogoUri" id="customerFriendlyLogoUri" value="{{$.Old "customerFriendlyLogoUri" (v $server "CustomerFriendlyLogoUri")}}"
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+        </div>
+
+        <div>
+            <label for="status" class="block text-sm font-medium text-zinc-300">{{$.T "console.authorisation_servers.status"}}</label>
+            <select name="status" id="status" class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                {{range $option := options "Active" "Inactive"}}
+                    <option value="{{$option}}" {{if eq ($.Old "status" (v $server "Status")) $option}}selected{{end}}>{{$option}}</option>
+                {{end}}
+            </select>
+        </div>
+
+        <div class="sm:col-span-2 grid gap-2 sm:grid-cols-2">
+            {{range $flag := serverFlags}}
+                <label class="flex items-center gap-2 text-sm text-zinc-300">
+                    <input type="checkbox" name="{{$flag.Field}}" value="1" {{if $.Checked $flag.Field (truthy $server $flag.Source)}}checked{{end}}
+                           class="rounded border-white/15 bg-ink-900 text-signal-500 focus:ring-signal-500">
+                    {{$.T $flag.Label}}
+                </label>
+            {{end}}
+        </div>
+
+        <div class="sm:col-span-2">
+            <button type="submit" class="rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+                {{$.T "console.authorisation_servers.save"}}
+            </button>
+        </div>
+    </form>
+
+    <form method="POST" action="{{$.P "/authorisation-servers/" (v $server "AuthorisationServerId")}}" class="mt-6 border-t border-white/10 pt-6"
+          data-confirm="{{$.T "console.authorisation_servers.delete_confirm"}}">
+        <input type="hidden" name="_method" value="DELETE">
+        <button type="submit" class="text-sm text-red-400 hover:text-red-300">{{$.T "console.authorisation_servers.delete_button"}}</button>
+    </form>
+</section>
+
+<section class="mt-8 rounded-2xl border border-white/10 p-6">
+    <h2 class="text-lg font-semibold text-white">{{$.T "console.authorisation_servers.api_resources_heading"}}</h2>
+
+    {{if list $server "ApiResources"}}
+        <div class="mt-5 space-y-4">
+            {{range $resource := list $server "ApiResources"}}
+                <div class="rounded-xl border border-white/10 p-4">
+                    <form method="POST" action="{{$.P "/api-resources/" (v $resource "ApiResourceId")}}" class="grid gap-3 sm:grid-cols-4">
+                        <input type="hidden" name="_method" value="PUT">
+                        <input type="text" name="apiFamilyType" value="{{v $resource "ApiFamilyType"}}" required
+                               placeholder="{{$.T "console.authorisation_servers.api_family_type"}}"
+                               class="rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                        <input type="text" name="apiVersion" value="{{v $resource "ApiVersion"}}" required
+                               placeholder="{{$.T "console.authorisation_servers.api_version"}}"
+                               class="rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                        <select name="certificationStatus" aria-label="{{$.T "console.authorisation_servers.certification_status"}}" class="rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                            {{range $option := certificationStatuses}}<option value="{{$option}}" {{if eq (v $resource "CertificationStatus") $option}}selected{{end}}>{{$option}}</option>{{end}}
+                        </select>
+                        <select name="status" class="rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                            {{range $option := options "Active" "Inactive"}}
+                                <option value="{{$option}}" {{if eq (v $resource "Status") $option}}selected{{end}}>{{$option}}</option>
+                            {{end}}
+                        </select>
+                        <label class="flex items-center gap-2 text-xs text-zinc-400 sm:col-span-2">
+                            <input type="checkbox" name="familyComplete" value="1" {{if truthy $resource "FamilyComplete"}}checked{{end}}
+                                   class="rounded border-white/15 bg-ink-900 text-signal-500 focus:ring-signal-500">
+                            {{$.T "console.authorisation_servers.family_complete"}}
+                        </label>
+                        <div class="flex items-center gap-3 sm:col-span-2 sm:justify-end">
+                            <button type="submit" class="text-sm text-signal-400 hover:text-signal-300">{{$.T "console.dashboard.save"}}</button>
+                        </div>
+                    </form>
+                    <form method="POST" action="{{$.P "/api-resources/" (v $resource "ApiResourceId")}}" class="mt-2"
+                          data-confirm="{{$.T "console.authorisation_servers.delete_api_resource_confirm"}}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="text-xs text-red-400 hover:text-red-300">{{$.T "console.authorisation_servers.delete_api_resource_button"}}</button>
+                    </form>
+
+                                        <div class="mt-4 border-t border-white/10 pt-4">
+                        <p class="font-mono text-xs uppercase tracking-widest text-zinc-500">{{$.T "console.authorisation_servers.discovery_endpoints_heading"}}</p>
+                        {{if list $resource "ApiDiscoveryEndpoints"}}
+                            <ul class="mt-3 space-y-2">
+                                {{range $endpoint := list $resource "ApiDiscoveryEndpoints"}}
+                                    <li class="flex items-center justify-between gap-3 text-sm">
+                                        <span class="text-zinc-300">{{v $endpoint "ApiEndpoint"}}</span>
+                                        <form method="POST" action="{{$.P "/discovery-endpoints/" (v $endpoint "ApiDiscoveryId")}}"
+                                              data-confirm="{{$.T "console.authorisation_servers.delete_endpoint_confirm"}}">
+                                            <input type="hidden" name="_method" value="DELETE">
+                                            <button type="submit" class="text-red-400 hover:text-red-300">{{$.T "console.authorisation_servers.delete_endpoint_button"}}</button>
+                                        </form>
+                                    </li>
+                                {{end}}
+                            </ul>
+                        {{else}}
+                            <p class="mt-2 text-sm text-zinc-500">{{$.T "console.authorisation_servers.no_discovery_endpoints"}}</p>
+                        {{end}}
+
+                        <form method="POST" action="{{$.P "/api-resources/" (v $resource "ApiResourceId") "/discovery-endpoints"}}" class="mt-3 flex gap-3">
+                            <input type="url" name="apiEndpoint" required placeholder="{{$.T "console.authorisation_servers.add_endpoint_placeholder"}}"
+                                   class="flex-1 rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                            <button type="submit" class="rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                                {{$.T "console.authorisation_servers.add_endpoint_button"}}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {{end}}
+        </div>
+    {{else}}
+        <p class="mt-5 text-sm text-zinc-500">{{$.T "console.authorisation_servers.no_api_resources"}}</p>
+    {{end}}
+
+    <div class="mt-6 border-t border-white/10 pt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-signal-500">{{$.T "console.authorisation_servers.add_api_resource_heading"}}</p>
+        <form method="POST" action="{{$.P "/authorisation-servers/" (v $server "AuthorisationServerId") "/api-resources"}}" class="mt-3 grid gap-3 sm:grid-cols-4">
+            <div>
+                <input type="text" name="apiFamilyType" value="{{$.Old "apiFamilyType" ""}}" required placeholder="{{$.T "console.authorisation_servers.api_family_type"}}"
+                       class="w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                {{with $.Err "apiFamilyType"}}<p class="mt-1 text-xs text-red-400">{{.}}</p>{{end}}
+            </div>
+            <div>
+                <input type="text" name="apiVersion" value="{{$.Old "apiVersion" ""}}" required placeholder="{{$.T "console.authorisation_servers.api_version"}}"
+                       class="w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                {{with $.Err "apiVersion"}}<p class="mt-1 text-xs text-red-400">{{.}}</p>{{end}}
+            </div>
+            <select name="certificationStatus" aria-label="{{$.T "console.authorisation_servers.certification_status"}}" class="rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-sm text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+                            {{range $option := certificationStatuses}}<option value="{{$option}}" {{if eq ($.Old "certificationStatus" "Self-Certified") $option}}selected{{end}}>{{$option}}</option>{{end}}
+                        </select>
+            <button type="submit" class="rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-signal-500/60 hover:text-signal-400">
+                {{$.T "console.authorisation_servers.add_api_resource_button"}}
+            </button>
+        </form>
+    </div>
+</section>
+{{end}}

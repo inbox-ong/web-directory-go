@@ -1,0 +1,43 @@
+{{define "content"}}
+{{$servers := .D.servers}}
+
+<h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.authorisation_servers.title"}}</h1>
+<p class="mt-2 text-sm text-zinc-400">{{$.T "console.authorisation_servers.intro"}}</p>
+
+<section class="mt-8">
+    {{if $servers}}
+        <div class="overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-white/10 text-xs uppercase tracking-widest text-zinc-500">
+                    <tr>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authorisation_servers.table_name"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authorisation_servers.table_status"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authorisation_servers.table_dcr"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authorisation_servers.table_resources"}}</th>
+                        <th class="px-4 py-3 font-mono">{{$.T "console.authorisation_servers.table_actions"}}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                    {{range $server := $servers}}
+                        <tr>
+                            <td class="px-4 py-3 text-zinc-300">{{v $server "CustomerFriendlyName"}}</td>
+                            <td class="px-4 py-3">
+                                <span class="{{if eq (v $server "Status") "Active"}}text-signal-400{{else}}text-zinc-500{{end}}">{{v $server "Status"}}</span>
+                            </td>
+                            <td class="px-4 py-3 text-zinc-500">{{or (v $server "DcrRegistrationUri") "—"}}</td>
+                            <td class="px-4 py-3 text-zinc-500">{{len (list $server "ApiResources")}}</td>
+                            <td class="px-4 py-3">
+                                <a href="{{$.P "/authorisation-servers/" (v $server "AuthorisationServerId")}}" class="text-signal-400 hover:text-signal-300">
+                                    {{$.T "console.authorisation_servers.manage_button"}}
+                                </a>
+                            </td>
+                        </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <p class="text-sm text-zinc-500">{{$.T "console.authorisation_servers.no_servers"}}</p>
+    {{end}}
+</section>
+{{end}}

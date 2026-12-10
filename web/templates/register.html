@@ -1,0 +1,40 @@
+{{define "content"}}
+<div class="mx-auto max-w-md">
+    <h1 class="text-2xl font-bold tracking-tight text-white">{{$.T "console.auth.register.title"}}</h1>
+    <p class="mt-3 text-sm leading-relaxed text-zinc-400">{{$.T "console.auth.register.intro"}}</p>
+
+    <form method="POST" action="{{$.P "/register"}}" class="mt-8 space-y-5">
+
+        <div>
+            <label for="organisationName" class="block text-sm font-medium text-zinc-300">{{$.T "console.auth.register.organisation_name"}}</label>
+            <input type="text" name="organisationName" id="organisationName" value="{{$.Old "organisationName" ""}}" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "organisationName"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="adminEmail" class="block text-sm font-medium text-zinc-300">{{$.T "console.auth.register.admin_email"}}</label>
+            <input type="email" name="adminEmail" id="adminEmail" value="{{$.Old "adminEmail" ""}}" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            {{with $.Err "adminEmail"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <div>
+            <label for="adminPassword" class="block text-sm font-medium text-zinc-300">{{$.T "console.auth.register.admin_password"}}</label>
+            <input type="password" name="adminPassword" id="adminPassword" minlength="12" required
+                   class="mt-1.5 w-full rounded-lg border border-white/15 bg-ink-900 px-3 py-2 text-white placeholder-zinc-600 focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500">
+            <p class="mt-1 text-xs text-zinc-500">{{$.T "console.auth.register.password_hint"}}</p>
+            {{with $.Err "adminPassword"}}<p class="mt-1 text-sm text-red-400">{{.}}</p>{{end}}
+        </div>
+
+        <button type="submit" class="w-full rounded-full bg-signal-500 px-6 py-2.5 text-sm font-semibold text-ink-950 transition-opacity hover:opacity-90">
+            {{$.T "console.auth.register.submit"}}
+        </button>
+    </form>
+
+    <p class="mt-6 text-sm text-zinc-500">
+        {{$.T "console.auth.register.have_account"}}
+        <a href="{{$.P "/login"}}" class="text-signal-400 underline underline-offset-2">{{$.T "console.auth.register.login_link"}}</a>
+    </p>
+</div>
+{{end}}

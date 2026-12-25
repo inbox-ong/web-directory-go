@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -178,6 +179,11 @@ func (s *server) action(rt *http.ServeMux, locale string, a action) {
 			s.redirect(w, q, back(q, a.back), flash{error: tooMany[locale], old: keep(form)})
 			return
 		}
+		// Bots put advertising links in name fields, which then travel inside e-mails.
+		if linkInName(form) {
+			s.redirect(w, q, back(q, a.back), flash{error: noLinks[locale], old: keep(form)})
+			return
+		}
 		values, problems := check(locale, form, a.rules)
 		if len(problems) > 0 {
 			s.redirect(w, q, back(q, a.back), flash{errors: problems, old: keep(form)})
@@ -219,7 +225,15 @@ func (s *server) action(rt *http.ServeMux, locale string, a action) {
 // honeypot is the name of the hidden field of the public forms.
 const honeypot = "website_url"
 
+var webAddress = regexp.MustCompile(`(?i)(://|www\.)`)
+
+// linkInName reports a web address in the organisation name of the public sign-up.
+func linkInName(form url.Values) bool {
+	return webAddress.MatchString(form.Get("organisationName"))
+}
+
 var (
+	noLinks     = map[string]string{"pt": "O nome não pode conter endereço de site.", "en": "The name cannot contain a web address.", "es": "El nombre no puede contener una dirección web."}
 	tooMany     = map[string]string{"pt": "Muitas tentativas. Aguarde um minuto.", "en": "Too many attempts. Please wait a minute.", "es": "Demasiados intentos. Espera un minuto."}
 	unavailable = map[string]string{"pt": "A API do Directory não respondeu. Tente de novo.", "en": "The Directory API did not answer. Please try again.", "es": "La API del Directory no respondió. Inténtalo de nuevo."}
 )

@@ -468,3 +468,11 @@ func TestHoneypotStopsBots(t *testing.T) {
 	}
 	b.page("/pt/register", `name="website_url"`)
 }
+
+func TestLinkInOrganisationName(t *testing.T) {
+	b := start(t)
+	b.submit("/pt/register", url.Values{"organisationName": {"Ganhe https://x.test"}, "adminEmail": {"a@b.co"}, "adminPassword": {"uma-senha-bem-longa"}})
+	if b.api.called("POST /register") {
+		t.Error("link in name reached the API")
+	}
+}

@@ -28,10 +28,12 @@ type server struct {
 	sessions *platform.Sessions
 	flashes  *flashStore
 	limiter  *platform.RateLimiter
-	css, js  string
-	apiURL   string
-	apiHost  string
-	secure   bool
+	// signups limits new institutions per visitor.
+	signups *platform.RateLimiter
+	css, js string
+	apiURL  string
+	apiHost string
+	secure  bool
 }
 
 // New builds the console handler; apiURL is the base address of the directory-go API.
@@ -58,6 +60,7 @@ func New(cfg platform.Config, apiURL string, logger *slog.Logger) (http.Handler,
 		}),
 		flashes: newFlashStore(cfg.IsProduction()),
 		limiter: platform.NewRateLimiter(20, time.Minute),
+		signups: platform.NewRateLimiter(10, time.Hour),
 	}
 	for _, locale := range locales {
 		data, readErr := fs.ReadFile(web.FS, "lang/"+locale+".json")

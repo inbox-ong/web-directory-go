@@ -169,7 +169,12 @@ func (s *server) action(rt *http.ServeMux, locale string, a action) {
 			return
 		}
 		form := r.PostForm
-		if a.limited && !s.allow(r) {
+		// Honeypot: people never see this field; whatever fills it is a bot and the API is not called.
+		if form.Get(honeypot) != "" {
+			http.Error(w, http.StatusText(http.StatusUnprocessableEntity), http.StatusUnprocessableEntity)
+			return
+		}
+		if (a.limited && !s.allow(r)) || (a.pattern == "POST /register" && !s.signups.Allow(platform.RealIPFromContext(r.Context()))) {
 			s.redirect(w, q, back(q, a.back), flash{error: tooMany[locale], old: keep(form)})
 			return
 		}
@@ -210,6 +215,9 @@ func (s *server) action(rt *http.ServeMux, locale string, a action) {
 		s.redirect(w, q, target, f)
 	})
 }
+
+// honeypot is the name of the hidden field of the public forms.
+const honeypot = "website_url"
 
 var (
 	tooMany     = map[string]string{"pt": "Muitas tentativas. Aguarde um minuto.", "en": "Too many attempts. Please wait a minute.", "es": "Demasiados intentos. Espera un minuto."}

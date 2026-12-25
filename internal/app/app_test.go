@@ -458,3 +458,13 @@ func TestPasskeys(t *testing.T) {
 		t.Errorf("refused begin: %d %s", res.StatusCode, body)
 	}
 }
+
+func TestHoneypotStopsBots(t *testing.T) {
+	b := start(t)
+	res, _ := b.do(http.MethodPost, "/pt/register", map[string]string{"Content-Type": "application/x-www-form-urlencoded"},
+		"organisationName=Bot&adminEmail=a%40b.co&adminPassword=uma-senha-bem-longa&website_url=spam")
+	if res.StatusCode != http.StatusUnprocessableEntity || b.api.called("POST /register") {
+		t.Errorf("honeypot: %d", res.StatusCode)
+	}
+	b.page("/pt/register", `name="website_url"`)
+}
